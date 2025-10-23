@@ -266,7 +266,7 @@ def H_bn_bn( hash_class, dest, n1, n2, width ):
     BN_bn2bin(n1, bin1)
     BN_bn2bin(n2, bin2)
     if _rfc5054_compat:
-        h.update(bytes(width - len(bin1.raw)))
+        h.update(bytes(len(bin1.raw) - width))
     h.update( bin1.raw )
     if _rfc5054_compat:
         h.update(bytes(width - len(bin2.raw)))
