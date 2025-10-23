@@ -259,19 +259,29 @@ def H_bn( hash_class, dest, n ):
     BN_bin2bn(d, len(d), dest)
 
 
-def H_bn_bn( hash_class, dest, n1, n2, width ):
-    h    = hash_class()
-    bin1 = ctypes.create_string_buffer( BN_num_bytes(n1) )
-    bin2 = ctypes.create_string_buffer( BN_num_bytes(n2) )
+def H_bn_bn(hash_class, dest, n1, n2, width):
+    """TODO: Implement this function"""
+    # Convert both BIGNUMs to binary
+    bin1 = ctypes.create_string_buffer(BN_num_bytes(n1))
+    bin2 = ctypes.create_string_buffer(BN_num_bytes(n2))
+    
     BN_bn2bin(n1, bin1)
     BN_bn2bin(n2, bin2)
-    if _rfc5054_compat:
-        h.update(bytes(width - len(bin1.raw)))
-    h.update( bin1.raw )
-    if _rfc5054_compat:
-        h.update(bytes(width - len(bin2.raw)))
-    h.update( bin2.raw )
+    
+    # Pad to specified width
+    padding1 = width - len(bin1.raw)
+    padding2 = width - len(bin2.raw)
+    
+    padded1 = b'\0' * padding1 + bin1.raw
+    padded2 = b'\0' * padding2 + bin2.raw
+    
+    # Hash the concatenated data
+    h = hash_class()
+    h.update(padded1)
+    h.update(padded2)
     d = h.digest()
+    
+    # Convert hash result back to BIGNUM
     BN_bin2bn(d, len(d), dest)
 
 
